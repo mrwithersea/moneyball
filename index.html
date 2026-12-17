@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleeper Moneyball</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏈</text></svg>">
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #66707c; --line: #e2e6ea;
+  --accent: #2563eb; --good: #15803d; --bad: #b91c1c; --warn: #b45309; --mine: #eef4ff;
+  --chip: #eef1f4;
+  --inj-q: #ca8a04; --inj-d: #ea580c; --inj-o: #dc2626; --inj-x: #7f1d1d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --panel: #171b21; --text: #e6e9ed; --muted: #95a0ad; --line: #2a3038;
+    --accent: #6ea0ff; --good: #4ade80; --bad: #f87171; --warn: #fbbf24; --mine: #1b2638;
+    --chip: #222830;
+    --inj-q: #facc15; --inj-d: #fb923c; --inj-o: #f87171; --inj-x: #dc2626;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1400px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 0; }
+h3 { font-size: 15px; margin: 22px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+input { flex: 1 1 220px; max-width: 320px; padding: 9px 12px; font: inherit; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+button { padding: 9px 18px; font: inherit; font-weight: 600; color: #fff; background: var(--accent);
+  border: 0; border-radius: 8px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+#status { color: var(--muted); font-size: 13px; min-height: 20px; margin-bottom: 12px; white-space: pre-line; }
+#status.err { color: var(--bad); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.tab { padding: 6px 12px; border-radius: 999px; background: var(--chip); color: var(--text);
+  font-weight: 500; font-size: 13px; }
+.tab.on { background: var(--accent); color: #fff; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+.meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--line); }
+td.n, td.m { white-space: nowrap; }
+table.wide { font-size: 12px; }
+table.wide th, table.wide td { padding: 3px 4px; }
+.who { min-width: 110px; }
+@media (max-width: 980px) { .lo { display: none; } }
+@media (max-width: 600px) { .lo2 { display: none; } table.wide { font-size: 11px; } }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.n, th.n { text-align: right; }
+tr.mine td { background: var(--mine); }
+.tot { font-weight: 600; }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.inj { color: var(--bad); font-size: 12px; font-weight: 600; }
+.inj-q { color: var(--inj-q); } .inj-d { color: var(--inj-d); } .inj-o { color: var(--inj-o); } .inj-x { color: var(--inj-x); }
+.wv { color: var(--warn); font-weight: 600; font-size: 12px; }
+.risk { color: var(--warn); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.moves li { margin: 4px 0; }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.section-title { display: flex; align-items: baseline; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 18px; }
+.section-title:first-of-type { border-top: 0; padding-top: 0; margin-top: 12px; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 20px;
+  margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.legend dt { display: inline; font-weight: 600; color: var(--text); margin-right: 6px; }
+.legend dd { display: inline; margin: 0; }
+footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sleeper Moneyball</h1>
+  <p class="sub">Offense and IDP lineup projections from actual usage, for every Sleeper league you're in.</p>
+  <form id="f">
+    <input id="user" placeholder="Sleeper username" autocomplete="off" required>
+    <button id="go" type="submit">Evaluate</button>
+  </form>
+  <div id="status"></div>
+  <div id="tabs" class="tabs"></div>
+  <div id="out"></div>
+  <footer>
+    Data: Sleeper (users, leagues, rosters, players, this and last season's stats, schedule), ESPN scoreboard (kickoffs, betting lines).
+    Team stats (pace, pass rate, yards allowed, sack/INT rates, tackles, scoring) are calculated from Sleeper's weekly
+    stats; pressure rate allowed uses QB hits per dropback.
+  </footer>
+</main>
+<script>
+"use strict";
+const SLEEPER = "https://api.sleeper.app/v1";
+const SLEEPER2 = "https://api.sleeper.com";
+const TEAMS = ["ARI","ATL","BAL","BUF","CAR","CHI","CIN","CLE","DAL","DEN","DET","GB","HOU","IND","JAX","KC",
+  "LV","LAC","LAR","MIA","MIN","NE","NO","NYG","NYJ","PHI","PIT","SF","SEA","TB","TEN","WAS"];
+const ESPN_ABBR = { WSH: "WAS", LA: "LAR", JAC: "JAX" };
+const UNAVAILABLE = new Set(["Out", "IR", "PUP", "Doubtful", "Sus", "NA", "COV"]);
+const DIP_RATIO = 0.5;
+const SMALL_SAMPLE = 4;   // fewer games played than this = projection is risky
+// Evidence weighting: small samples are regressed rather than taken at face value.
+// Backtest 2026 weeks 5-12 (each week projected from earlier weeks only; players who
+// didn't play count as 0, since losing the role is the risk with a small sample):
+//   offense  r 0.506 -> 0.526, MAE 6.61 -> 6.38; <4-game players over-projected 3.3 -> 0.1 pts;
+//            return-heavy players over-projected 2.5 -> -0.5 pts
+//   IDP      r 0.346 -> 0.363, MAE 4.47 -> 4.43; <4-game players over-projected 2.6 -> 0.1 pts
+// Shrinking every player's shares (not just <4 games) lowered accuracy, so it's only for small samples.
+const MODEL = {
+  SHARE_K: 2,     // offense: usage shares x n/(n+K) when n = games played < SMALL_SAMPLE
+  RET_K: 3,       // offense: return pts per game = return pts (all games, incl. return-only) / (games + K)
+  PREV_W: 0.5,    // IDP: last season's stats count as extra evidence for per-snap rates, at half weight
+  IDP_SHARE_K: 2, // IDP: snap share x n/(n+K) when n = games played < SMALL_SAMPLE
+  // IDP season value: blend snap share with last season's (K games' weight). Off: assuming a
+  // reduced role recovers over-valued those players (next-4-week bias 0.5 -> 1.5 pts at K=4).
+  // Blending only players whose share ROSE improved value (r 0.436 -> 0.449) but isn't enabled.
+  VALUE_PREV_K: 0,
+  VALUE_DOWN_ONLY: true,
+};
+const gamesPlayed = (weekly, pid) => Object.values(weekly).filter(wk => g0(wk[pid], "gp") > 0).length;
+// statuses where a player could be back next week (IR / PUP / NA are treated as long-term)
+const SHORT_TERM_OUT = new Set(["Out", "Doubtful", "Sus", "COV"]);
+
+// ------------------------------------------------------------ small helpers
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => sum(a) / a.length;
+const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const g0 = (o, k) => (o && o[k]) || 0;
+const pos0 = (o, k) => Math.max(g0(o, k), 0);
+const counter = () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : 0) });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f1 = x => (x ?? 0).toFixed(1);
+const pct = x => (100 * (x || 0)).toFixed(0);
+const sgn = x => (x >= 0 ? "+" : "") + x.toFixed(1);
+
+const status = (msg, err) => { const el = document.getElementById("status");
+  el.textContent = msg; el.className = err ? "err" : ""; };
+
+// ------------------------------------------------------------ fetching (with browser cache)
+const memo = new Map();
+async function fetchJSON(url, cacheHours = 0) {
+  if (cacheHours && memo.has(url)) {
+    const m = memo.get(url);
+    if (Date.now() - m.t < cacheHours * 3600e3) return m.v;
+  }
+  let cache = null;
+  if (cacheHours) {
+    try { cache = await caches.open("moneyball-v1"); } catch (e) { cache = null; }
+    if (cache) {
+      try {
+        const hit = await cache.match(url);
+        if (hit && Date.now() - Number(hit.headers.get("x-saved") || 0) < cacheHours * 3600e3) {
+          const v = await hit.json(); memo.set(url, { t: Date.now(), v }); return v;
+        }
+      } catch (e) { /* ignore cache errors */ }
+    }
+  }
+  let body, lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${r.status} ${url}`);
+      body = await r.text();
+      lastErr = null; break;
+    } catch (e) { lastErr = e; await new Promise(res => setTimeout(res, 1000 * 2 ** attempt)); }
+  }
+  if (lastErr) throw lastErr;
+  const v = body ? JSON.parse(body) : null;
+  if (cacheHours) {
+    memo.set(url, { t: Date.now(), v });
+    if (cache) {
+      try { await cache.put(url, new Response(body, { headers: { "content-type": "application/json", "x-saved": String(Date.now()) } })); }
+      catch (e) { /* quota etc. */ }
+    }
+  }
+  return v;
+}
+
+async function espnWeek(season, week) {
+  const kick = {}, lines = {};
+  let d;
+  try { d = await fetchJSON(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?week=${week}&seasontype=2&dates=${season}`); }
+  catch (e) { return { kick, lines }; }
+  for (const e of (d && d.events) || []) {
+    const comp = e.competitions[0];
+    const when = new Date(e.date).getTime();
+    const side = {};
+    for (const c of comp.competitors) {
+      const a = ESPN_ABBR[c.team.abbreviation] || c.team.abbreviation;
+      side[c.homeAway] = a; kick[a] = when;
+    }
+    const odds = (comp.odds || [null])[0];
+    if (odds && odds.overUnder && odds.spread != null && side.home && side.away) {
+      const total = Number(odds.overUnder), spread = Number(odds.spread);   // spread = home line
+      lines[side.home] = [total / 2 - spread / 2, -spread];
+      lines[side.away] = [total / 2 + spread / 2, spread];
+    }
+  }
+  return { kick, lines };
+}
+
+// ------------------------------------------------------------ team stats (stand-in for statrankings)
+// returns {stat: {team: {season, l3}}} with the same stat names both scripts use
+function teamStats(rowsByWeek, schedule) {
+  const off = {}, def = {};       // "TEAM|week" -> totals
+  const key = (t, w) => t + "|" + w;
+  for (const [w, rows] of Object.entries(rowsByWeek)) {
+    for (const r of rows) {
+      const s = r.stats || {}, pid = r.player_id, team = r.team;
+      const pos = r.player && r.player.position;
+      if (!team) continue;
+      if (pos === "DEF" && pid === team) {
+        const d = def[key(team, w)] ||= counter();
+        d.tkl += g0(s, "tkl"); d.sack += g0(s, "sack"); d.pts_allow += g0(s, "pts_allow"); d.has = 1;
+        continue;
+      }
+      if (pos === "TEAM" || pos === "DEF") continue;
+      const o = off[key(team, w)] ||= counter();
+      for (const k of ["pass_att", "pass_cmp", "pass_yd", "pass_sack", "pass_int", "rush_att", "rush_yd", "fum"]) o[k] += g0(s, k);
+      const d = def[key(team, w)] ||= counter();
+      d.qb_hit += g0(s, "idp_qb_hit");
+    }
+  }
+  // per-team game log: offense + what the opponent's defense did against it
+  const log = {};
+  for (const g of schedule) {
+    const w = Number(g.week);
+    for (const [t, o] of [[g.home, g.away], [g.away, g.home]]) {
+      const ot = off[key(t, w)], oo = off[key(o, w)];
+      if (!ot || !ot.pass_att || !oo || !oo.pass_att) continue;
+      const dOpp = def[key(o, w)] || counter(), dOwn = def[key(t, w)] || counter();
+      (log[t] ||= []).push({ w, me: ot, opp: oo, oppDef: dOpp, ownDef: dOwn });
+    }
+  }
+  const plays = o => o.pass_att + o.pass_sack + o.rush_att;
+  const calc = {
+    plays_off: G => mean(G.map(g => plays(g.me))),
+    plays_faced: G => mean(G.map(g => plays(g.opp))),
+    pass_pct: G => 100 * sum(G.map(g => g.me.pass_att + g.me.pass_sack)) / sum(G.map(g => plays(g.me))),
+    pass_pct_allowed: G => 100 * sum(G.map(g => g.opp.pass_att + g.opp.pass_sack)) / sum(G.map(g => plays(g.opp))),
+    ypa_allowed: G => sum(G.map(g => g.opp.pass_yd)) / sum(G.map(g => g.opp.pass_att)),
+    ypc_allowed: G => sum(G.map(g => g.opp.rush_yd)) / Math.max(sum(G.map(g => g.opp.rush_att)), 1),
+    sack_pct: G => 100 * sum(G.map(g => g.opp.pass_sack)) / sum(G.map(g => g.opp.pass_att + g.opp.pass_sack)),
+    int_pct: G => 100 * sum(G.map(g => g.opp.pass_int)) / sum(G.map(g => g.opp.pass_att)),
+    pts_for: G => G.every(g => g.oppDef.has) ? mean(G.map(g => g.oppDef.pts_allow)) : null,
+    pts_allowed: G => G.every(g => g.ownDef.has) ? mean(G.map(g => g.ownDef.pts_allow)) : null,
+    opp_tackles: G => mean(G.map(g => g.oppDef.tkl)),
+    pass_att: G => mean(G.map(g => g.me.pass_att)),
+    sacked_pct: G => 100 * sum(G.map(g => g.me.pass_sack)) / sum(G.map(g => g.me.pass_att + g.me.pass_sack)),
+    pressure_allowed: G => 100 * sum(G.map(g => Math.max(g.oppDef.qb_hit, g.me.pass_sack))) / sum(G.map(g => g.me.pass_att + g.me.pass_sack)),
+    incompletions: G => mean(G.map(g => g.me.pass_att - g.me.pass_cmp)),
+    ints_thrown: G => mean(G.map(g => g.me.pass_int)),
+    fumbles: G => mean(G.map(g => g.me.fum)),
+  };
+  const out = {};
+  for (const [stat, fn] of Object.entries(calc)) {
+    out[stat] = {};
+    for (const [t, G] of Object.entries(log)) {
+      G.sort((a, b) => a.w - b.w);
+      const v = x => (x == null || !isFinite(x) ? null : x);
+      out[stat][t] = { season: v(fn(G)), l3: G.length >= 3 ? v(fn(G.slice(-3))) : null };
+    }
+  }
+  return out;
+}
+
+function makeTeamHelpers(team_stats) {
+  const tv = (stat, team) => {
+    const v = (team_stats[stat] || {})[team];
+    if (!v || v.season == null) return null;
+    return v.l3 == null ? v.season : 0.6 * v.season + 0.4 * v.l3;
+  };
+  const avg = {};
+  for (const [k, t] of Object.entries(team_stats)) {
+    const vals = Object.values(t).map(v => v.season).filter(x => x != null);
+    avg[k] = vals.length ? mean(vals) : null;
+  }
+  const rel = (stat, team, shrink = 0.5) => {
+    const v = tv(stat, team);
+    return v == null || !avg[stat] ? 1.0 : 1 + shrink * (v / avg[stat] - 1);
+  };
+  return { tv, avg, rel };
+}
+
+// ============================================================ OFFENSE model
+const OFF_POS = new Set(["QB", "RB", "WR", "TE"]);
+const OFF_SLOTS = { QB: ["QB"], RB: ["RB"], WR: ["WR"], TE: ["TE"], FLEX: ["RB", "WR", "TE"],
+  WRRB_FLEX: ["RB", "WR"], REC_FLEX: ["WR", "TE"], SUPER_FLEX: ["QB", "RB", "WR", "TE"] };
+const OFF_PREFIXES = ["pass_", "rush_", "rec", "fum_lost", "kr_yd", "pr_yd", "bonus_pass", "bonus_rush", "bonus_rec"];
+const SHARE_KEYS = ["rec_tgt", "rec_air_yd", "rec_rz_tgt", "rush_att", "rush_rz_att", "pass_att", "pass_rz_att"];
+const VAC_ABSORB = 0.2, VAC_SNAP_W = 0.5;
+const EFF_PRIOR = { rec: 80.0, rush: 80.0, pass: 120.0 };
+const starts = (k, arr) => arr.some(p => k.startsWith(p));
+
+function solve(a, b) {
+  const n = b.length;
+  const m = a.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+    if (Math.abs(m[p][c]) < 1e-9) return new Array(n).fill(0);
+    [m[c], m[p]] = [m[p], m[c]];
+    for (let r = 0; r < n; r++) if (r !== c) {
+      const f = m[r][c] / m[c][c];
+      m[r] = m[r].map((x, j) => x - f * m[c][j]);
+    }
+  }
+  return m.map((row, i) => row[n] / row[i]);
+}
+function fit(rows, ridge = 1.0) {
+  const k = rows[0][0].length;
+  const xtx = [], xty = [];
+  for (let i = 0; i < k; i++) {
+    xtx.push([]);
+    for (let j = 0; j < k; j++) xtx[i].push(sum(rows.map(r => r[0][i] * r[0][j])) + (i === j ? ridge : 0));
+    xty.push(sum(rows.map(r => r[0][i] * r[1])));
+  }
+  return solve(xtx, xty);
+}
+function componentPoints(s, sc) {
+  const parts = { pass: 0, rush: 0, rec: 0, ret: 0, other: 0 };
+  for (const [k, v] of Object.entries(sc)) {
+    if (!v || !(k in s) || !starts(k, OFF_PREFIXES)) continue;
+    const pts = v * s[k];
+    if (starts(k, ["pass_", "bonus_pass"])) parts.pass += pts;
+    else if (starts(k, ["rush_", "bonus_rush"])) parts.rush += pts;
+    else if (starts(k, ["rec", "bonus_rec"])) parts.rec += pts;
+    else if (k === "kr_yd" || k === "pr_yd") parts.ret += pts;
+    else parts.other += pts;
+  }
+  return parts;
+}
+const FEATURES = {
+  rec: s => [g0(s, "rec_tgt"), Math.max(g0(s, "rec_air_yd"), 0), g0(s, "rec_rz_tgt")],
+  rush: s => [g0(s, "rush_att"), g0(s, "rush_rz_att")],
+  pass: s => [g0(s, "pass_att"), g0(s, "pass_rz_att")],
+};
+const dot = (a, b) => sum(a.map((x, i) => x * b[i]));
+
+function retPerGame(weekly, pid, scoring) {
+  let pts = 0, n = 0;
+  for (const wk of Object.values(weekly)) {
+    const s = wk[pid];
+    if (!s || !(g0(s, "gp") > 0)) continue;
+    n++; pts += componentPoints(s, scoring).ret;
+  }
+  return pts / (n + MODEL.RET_K);
+}
+function projectOffense(players, weekly, team_stats, opponents, lines, scoring, week_team) {
+  const posOf = pid => (players[pid] || {}).position;
+  const games = {}, gameTeam = {}, teamTot = {}, lastWeekPlayed = {};
+  const weeks = Object.keys(weekly).map(Number).sort((a, b) => a - b);
+  for (const w of weeks) {
+    for (const [pid, s] of Object.entries(weekly[w])) {
+      const p = players[pid];
+      if (!p || !OFF_POS.has(posOf(pid))) continue;
+      if (g0(s, "off_snp") <= 0 || g0(s, "tm_off_snp") <= 0) continue;
+      const team = ((week_team[w] || {})[pid]) || p.team;
+      if (!team) continue;
+      (games[pid] ||= []).push([w, s]);
+      gameTeam[pid + "|" + w] = team;
+      const tt = teamTot[team + "|" + w] ||= counter();
+      for (const k of SHARE_KEYS) tt[k] += pos0(s, k);
+      tt.plays = s.tm_off_snp;
+      lastWeekPlayed[team] = Math.max(lastWeekPlayed[team] || 0, w);
+    }
+  }
+
+  const coef = {};
+  for (const pos of OFF_POS) for (const comp of ["rec", "rush", "pass"]) {
+    const rows = [];
+    for (const [pid, gs] of Object.entries(games)) {
+      if (posOf(pid) !== pos) continue;
+      for (const [, s] of gs) { const f = FEATURES[comp](s); if (f.some(x => x)) rows.push([f, componentPoints(s, scoring)[comp]]); }
+    }
+    coef[pos + "|" + comp] = rows.length >= 30 ? fit(rows) : null;
+  }
+
+  const { tv, avg, rel } = makeTeamHelpers(team_stats);
+
+  // each team's own per-game volume
+  const teamVol = {}, byTeam = {};
+  Object.entries(teamTot).map(([k, c]) => { const [t, w] = k.split("|"); return [t, Number(w), c]; })
+    .sort((a, b) => a[1] - b[1]).forEach(([t, , c]) => (byTeam[t] ||= []).push(c));
+  for (const [team, cs] of Object.entries(byTeam)) {
+    const pg = (sub, k) => mean(sub.map(c => c[k]));
+    const v = {};
+    for (const k of [...SHARE_KEYS, "plays"]) v[k] = 0.6 * pg(cs, k) + 0.4 * pg(cs.slice(-3), k);
+    v.pass_att = Math.max(v.pass_att, v.rec_tgt);
+    teamVol[team] = v;
+  }
+  const lineVals = Object.values(lines);
+  const avgTotal = lineVals.length ? mean(lineVals.map(x => x[0])) : avg.pts_for;
+  const avgPassAllowed = avg.pass_pct_allowed / 100;
+
+  function shares(pid, gs) {
+    const share = sub => {
+      const num = counter(), den = counter(), out = {};
+      for (const [wt, [w, s]] of sub) {
+        const tot = teamTot[gameTeam[pid + "|" + w] + "|" + w];
+        for (const k of SHARE_KEYS) if (tot[k] > 0) { num[k] += wt * pos0(s, k) / tot[k]; den[k] += wt; }
+      }
+      for (const k of SHARE_KEYS) out[k] = den[k] ? num[k] / den[k] : 0;
+      return out;
+    };
+    const rb = posOf(pid) === "RB";
+    const wts = rb ? [1, 2, 4] : [1, 1, 1, 1.5, 2];
+    const recentW = rb ? 0.8 : 0.7;
+    const last = gs.slice(-wts.length);
+    const ww = wts.slice(-last.length);
+    const recent = share(last.map((g, i) => [ww[i], g]));
+    const season = share(gs.map(g => [1, g]));
+    const o = {};
+    for (const k of SHARE_KEYS) o[k] = recentW * recent[k] + (1 - recentW) * season[k];
+    return o;
+  }
+  function dropEarlyExit(gs) {
+    if (gs.length < 4) return gs;
+    const p = gs.map(([, s]) => s.off_snp / s.tm_off_snp);
+    const low = [];
+    for (let i = gs.length - 3; i < gs.length; i++) {
+      const others = [...p.slice(0, i), ...p.slice(i + 1)];
+      if (p[i] < DIP_RATIO * median(others)) low.push(i);
+    }
+    return low.length === 1 ? [...gs.slice(0, low[0]), ...gs.slice(low[0] + 1)] : gs;
+  }
+
+  const base = {};
+  for (const [pid, gs] of Object.entries(games)) {
+    const p = players[pid];
+    const team = p.team;
+    if (!team) continue;
+    const cur = gs.filter(g => gameTeam[pid + "|" + g[0]] === team);
+    let sh;
+    if (cur.length) sh = shares(pid, dropEarlyExit(cur));
+    else { sh = shares(pid, dropEarlyExit(gs)); for (const k in sh) sh[k] *= 0.5; }
+    // small samples: a role seen in only a few games is often gone the next week, so shares
+    // from fewer than SMALL_SAMPLE games are scaled by n / (n + SHARE_K)
+    const nG = gamesPlayed(weekly, pid);
+    if (MODEL.SHARE_K && nG < SMALL_SAMPLE) for (const k in sh) sh[k] *= nG / (nG + MODEL.SHARE_K);
+    const playedLast = cur.length > 0 && cur[cur.length - 1][0] === lastWeekPlayed[team];
+    const snap = mean(gs.slice(-3).map(([, s]) => s.off_snp / s.tm_off_snp));
+    const actual = { pass: 0, rush: 0, rec: 0, ret: 0 }, expected = { pass: 0, rush: 0, rec: 0 };
+    let totPts = 0;
+    for (const [, s] of gs) {
+      const pts = componentPoints(s, scoring);
+      for (const c in actual) actual[c] += pts[c];
+      totPts += sum(Object.values(pts));
+      for (const c in expected) { const cf = coef[p.position + "|" + c]; if (cf) expected[c] += dot(cf, FEATURES[c](s)); }
+    }
+    const eff = {};
+    for (const c in expected) eff[c] = (actual[c] + EFF_PRIOR[c]) / (expected[c] + EFF_PRIOR[c]);
+    base[pid] = { pid, name: p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim() || pid, pos: p.position, team,
+      inj: p.injury_status || "", gp: gs.length, snap, sh, eff, ret_pg: MODEL.RET_K ? retPerGame(weekly, pid, scoring) : actual.ret / gs.length,
+      played_last: playedLast, ppg: totPts / gs.length, games: gamesPlayed(weekly, pid), xfp_pg: sum(Object.values(expected)) / gs.length,
+      xfp_c_pg: Object.fromEntries(Object.entries(expected).map(([c, v]) => [c, v / gs.length])) };
+  }
+
+  // vacated opportunity -> same-position available teammates
+  const available = x => !UNAVAILABLE.has(x.inj);
+  const vacated = {}, posAvail = {}, snapAvail = counter();
+  for (const x of Object.values(base)) {
+    if (!x.played_last) continue;
+    const g = x.team + "|" + x.pos;
+    const tgt = available(x) ? (posAvail[g] ||= counter()) : (vacated[g] ||= counter());
+    for (const k of SHARE_KEYS) tgt[k] += x.sh[k];
+    if (available(x)) snapAvail[g] += x.snap;
+  }
+  const adj = {};
+  for (const [pid, x] of Object.entries(base)) {
+    const sh = { ...x.sh };
+    const g = x.team + "|" + x.pos;
+    if (x.played_last && available(x) && x.pos !== "QB") {
+      const vac = vacated[g] || counter(), pa = posAvail[g] || counter();
+      for (const k of SHARE_KEYS) if (vac[k] && pa[k]) {
+        const w = (1 - VAC_SNAP_W) * sh[k] / pa[k] + VAC_SNAP_W * x.snap / Math.max(snapAvail[g], 1e-9);
+        sh[k] = Math.min(sh[k] + VAC_ABSORB * vac[k] * w, 0.95);
+      }
+    }
+    adj[pid] = sh;
+  }
+  // one starter's worth of pass attempts per team
+  const qbTot = counter();
+  for (const [pid, x] of Object.entries(base))
+    if (x.pos === "QB" && available(x) && adj[pid].pass_att > 0.05) qbTot[x.team] += adj[pid].pass_att;
+  for (const [pid, x] of Object.entries(base))
+    if (x.pos === "QB" && qbTot[x.team] > 1.0) for (const k of ["pass_att", "pass_rz_att"]) adj[pid][k] /= qbTot[x.team];
+  // available players' shares can't exceed 100%
+  const teamSum = {};
+  for (const [pid, x] of Object.entries(base)) if (available(x)) {
+    const ts = teamSum[x.team] ||= counter();
+    for (const k of SHARE_KEYS) ts[k] += adj[pid][k];
+  }
+  for (const [pid, x] of Object.entries(base)) {
+    const ts = teamSum[x.team] || counter();
+    for (const k of SHARE_KEYS) if (ts[k] > 1.0) adj[pid][k] /= ts[k];
+  }
+
+  const out = {};
+  for (const [pid, x] of Object.entries(base)) {
+    const { team, pos } = x;
+    const opp = opponents[team];
+    const sh = adj[pid];
+    const vol = teamVol[team];
+    if (!vol) continue;
+    let [implied, margin] = lines[team] || [null, 0.0];
+    if (implied == null && opp)
+      implied = 0.5 * (tv("pts_for", team) || avg.pts_for) + 0.5 * (tv("pts_allowed", opp) || avg.pts_allowed);
+    const tdEnv = (implied || avgTotal) / avgTotal;
+    const pace = opp ? rel("plays_faced", opp) : 1.0;
+    const plays = (vol.pass_att + vol.rush_att) * pace;
+    const ownPass = vol.pass_att / Math.max(vol.pass_att + vol.rush_att, 1);
+    const shift = opp ? 0.5 * ((tv("pass_pct_allowed", opp) || avg.pass_pct_allowed) / 100 - avgPassAllowed) : 0.0;
+    const passRate = Math.min(Math.max(ownPass + shift - 0.005 * margin, 0.35), 0.75);
+    const passF = plays * passRate / Math.max(vol.pass_att, 1);
+    const rushF = plays * (1 - passRate) / Math.max(vol.rush_att, 1);
+    const teamN = {};
+    for (const k of SHARE_KEYS) teamN[k] = vol[k] * (starts(k, ["rec", "pass"]) ? passF : rushF);
+    for (const k of ["rec_rz_tgt", "rush_rz_att", "pass_rz_att"]) teamN[k] *= tdEnv;
+    const oppN = {
+      rec: [sh.rec_tgt * teamN.rec_tgt, sh.rec_air_yd * teamN.rec_air_yd, sh.rec_rz_tgt * teamN.rec_rz_tgt],
+      rush: [sh.rush_att * teamN.rush_att, sh.rush_rz_att * teamN.rush_rz_att],
+      pass: [sh.pass_att * teamN.pass_att, sh.pass_rz_att * teamN.pass_rz_att],
+    };
+    const oppImplied = opp ? (lines[opp] || [null])[0] : null;
+    const retF = 1 + 0.5 * ((oppImplied || avgTotal) / avgTotal - 1);
+    const match = {
+      rec: opp ? rel("ypa_allowed", opp) : 1.0,
+      rush: opp ? rel("ypc_allowed", opp) : 1.0,
+      pass: opp ? (rel("ypa_allowed", opp) * 2 + (2 - rel("sack_pct", opp)) + (2 - rel("int_pct", opp))) / 4 : 1.0,
+    };
+    const comp = {};
+    let xfp = 0;
+    for (const c of ["rec", "rush", "pass"]) {
+      const cf = coef[pos + "|" + c];
+      if (!cf) continue;
+      const e = dot(cf, oppN[c]);
+      xfp += e;
+      comp[c] = e * x.eff[c] * match[c];
+    }
+    comp.ret = x.ret_pg * retF;
+    const proj = sum(Object.values(comp));
+    // season value per game: each component's expected points so far x his efficiency in it, no
+    // matchup (a plain average of the three efficiencies let an unused one, e.g. a WR's passing at
+    // 1.0, dilute the rest). Backtest weeks 5-9 vs next-4-week average: r 0.577 -> 0.587
+    const value = sum(Object.entries(x.xfp_c_pg).map(([c, v]) => v * x.eff[c])) + x.ret_pg;
+    out[pid] = { ...x, opp, implied, sh_adj: sh, xfp, proj: opp ? proj : 0.0, comp, value,
+      elig: new Set([pos]), tgt_g: oppN.rec[0], rush_g: oppN.rush[0] };
+  }
+  return out;
+}
+
+// ============================================================ IDP model
+const IDP_SLOTS = { DL: ["DL"], LB: ["LB"], DB: ["DB"], IDP_FLEX: ["DL", "LB", "DB"] };
+const STAT_KEYS = ["idp_tkl_solo", "idp_tkl_ast", "idp_tkl_loss", "idp_qb_hit", "idp_pass_def", "idp_sack",
+  "idp_int", "idp_ff", "idp_fum_rec", "idp_def_td", "idp_safe", "idp_blk_kick"];
+const FLOOR_KEYS = ["idp_tkl_solo", "idp_tkl_ast", "idp_tkl_loss", "idp_qb_hit", "idp_pass_def"];
+const PRIOR_SNAPS = { idp_tkl_solo: 150, idp_tkl_ast: 150, idp_tkl_loss: 300, idp_qb_hit: 250, idp_pass_def: 300,
+  idp_ff: 1500, idp_fum_rec: 3000, idp_def_td: 5000, idp_safe: 5000, idp_blk_kick: 5000 };
+
+function idpGroup(p) {
+  const fp = new Set(p.fantasy_positions || []);
+  if (fp.has("DB") && !fp.has("LB")) return "DB";
+  if (fp.has("DL") && !fp.has("LB")) return "DL";
+  if (fp.has("LB") && !fp.has("DL")) return "LB";
+  return "EDGE";
+}
+function idpPoints(s, sc) {
+  let pts = sum(STAT_KEYS.map(k => g0(sc, k) * g0(s, k)));
+  pts += g0(sc, "idp_int_ret_yd") * g0(s, "idp_int_ret_yd");
+  pts += g0(sc, "idp_fum_ret_yd") * g0(s, "idp_fum_ret_yd");
+  if (g0(s, "idp_pass_def") >= 3) pts += g0(sc, "idp_pass_def_3p");
+  return pts;
+}
+
+function valueShare(share, n, ps) {
+  if (!MODEL.VALUE_PREV_K || !ps || !(g0(ps, "tm_def_snp") > 0) || g0(ps, "gp") < SMALL_SAMPLE) return share;
+  const prevShare = g0(ps, "def_snp") / ps.tm_def_snp;
+  if (MODEL.VALUE_DOWN_ONLY && prevShare >= share) return share;
+  return (n * share + MODEL.VALUE_PREV_K * prevShare) / (n + MODEL.VALUE_PREV_K);
+}
+function projectIDP(players, weekly, team_stats, opponents, scoring, prev = {}) {
+  const idp = Object.entries(players).filter(([, p]) => p.team &&
+    (p.fantasy_positions || []).some(x => x === "DL" || x === "LB" || x === "DB")).map(([pid]) => pid);
+  const weeks = Object.keys(weekly).map(Number).sort((a, b) => a - b);
+  const games = {};
+  for (const w of weeks) for (const pid of idp) {
+    const s = weekly[w][pid];
+    if (s && g0(s, "def_snp") > 0 && g0(s, "tm_def_snp") > 0) (games[pid] ||= []).push(s);
+  }
+  const totals = {};
+  for (const [pid, gs] of Object.entries(games)) {
+    const t = totals[idpGroup(players[pid])] ||= counter();
+    for (const s of gs) { t.snp += s.def_snp; for (const k of STAT_KEYS) t[k] += g0(s, k); }
+  }
+  const prior = {}, sackPerHit = {}, intPerPd = {};
+  for (const [g, c] of Object.entries(totals)) {
+    if (c.snp) { prior[g] = {}; for (const k of STAT_KEYS) prior[g][k] = c[k] / c.snp; }
+    sackPerHit[g] = c.idp_sack / Math.max(c.idp_qb_hit, 1);
+    intPerPd[g] = c.idp_int / Math.max(c.idp_pass_def, 1);
+  }
+  const { tv, avg, rel: mult } = makeTeamHelpers(team_stats);
+
+  const out = {};
+  for (const [pid, gs] of Object.entries(games)) {
+    const p = players[pid], team = p.team, opp = opponents[team], g = idpGroup(p);
+    const snaps = sum(gs.map(s => s.def_snp));
+    if (snaps < 60 || !prior[g]) continue;   // bye-week players get proj 0 but keep a season value
+    let recent = gs;
+    if (gs.length >= 4) {
+      const pc = gs.map(s => s.def_snp / s.tm_def_snp);
+      const low = [];
+      for (let i = gs.length - 3; i < gs.length; i++)
+        if (pc[i] < DIP_RATIO * median([...pc.slice(0, i), ...pc.slice(i + 1)])) low.push(i);
+      if (low.length === 1) recent = [...gs.slice(0, low[0]), ...gs.slice(low[0] + 1)];
+    }
+    const last = recent.slice(-3);
+    const wts = [1, 1.5, 2].slice(-last.length);
+    let share = sum(last.map((s, i) => wts[i] * s.def_snp / s.tm_def_snp)) / sum(wts);
+    const nG = gamesPlayed(weekly, pid);
+    if (MODEL.IDP_SHARE_K && nG < SMALL_SAMPLE) share *= nG / (nG + MODEL.IDP_SHARE_K);
+
+    const c = counter();
+    for (const s of gs) for (const k of STAT_KEYS) c[k] += g0(s, k);
+    // last season's stats count as extra evidence, down-weighted by PREV_W (role, age and
+    // scheme change between seasons), alongside the position-average prior
+    const ps = prev[pid], pw = MODEL.PREV_W && ps ? MODEL.PREV_W : 0;
+    const pSnaps = pw * g0(ps, "def_snp");
+    const shrunk = (k, n) => (c[k] + pw * g0(ps, k) + n * prior[g][k]) / (snaps + pSnaps + n);
+    const rate = {};
+    for (const [k, n] of Object.entries(PRIOR_SNAPS)) rate[k] = shrunk(k, n);
+    rate.idp_sack = 0.35 * shrunk("idp_sack", 300) + 0.65 * rate.idp_qb_hit * sackPerHit[g];
+    rate.idp_int = 0.30 * shrunk("idp_int", 800) + 0.70 * rate.idp_pass_def * intPerPd[g];
+
+    const pl = [tv("plays_off", opp), tv("plays_faced", team)].filter(x => x);
+    const plays = pl.length ? mean(pl) : 63.0;
+    const expSnaps = share * plays;
+    const tackleM = mult("opp_tackles", opp) / mult("plays_off", opp);
+    const rushM = (mult("sacked_pct", opp) + mult("pressure_allowed", opp)) / 2 * mult("pass_att", opp, 0.3);
+    const coverM = (mult("incompletions", opp) + mult("ints_thrown", opp)) / 2;
+    const m = { idp_tkl_solo: tackleM, idp_tkl_ast: tackleM, idp_tkl_loss: tackleM, idp_qb_hit: rushM, idp_sack: rushM,
+      idp_pass_def: coverM, idp_int: coverM, idp_fum_rec: mult("fumbles", opp) };
+    const exp = {};
+    for (const k of STAT_KEYS) exp[k] = rate[k] * expSnaps * (m[k] ?? 1.0);
+    out[pid] = {
+      pid, name: p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim() || pid, pos: p.position || "",
+      elig: new Set(["DL", "LB", "DB"].filter(x => (p.fantasy_positions || []).includes(x))),
+      team, opp, inj: p.injury_status || "", gp: gs.length, games: gamesPlayed(weekly, pid), share, xsnaps: expSnaps,
+      proj: opp ? sum(STAT_KEYS.map(k => g0(scoring, k) * exp[k])) : 0,
+      // season value: same rates and snap share against an average opponent, so a keep/drop
+      // decision isn't swung by one week's matchup
+      value: sum(STAT_KEYS.map(k => g0(scoring, k) * rate[k] * valueShare(share, nG, ps) * (avg.plays_off || 63))),
+      floor: opp ? sum(FLOOR_KEYS.map(k => g0(scoring, k) * exp[k])) : 0,
+      ppg: mean(gs.map(s => idpPoints(s, scoring))),
+      tot: c, snap_trend: gs.slice(-4).map(s => Math.round(100 * s.def_snp / s.tm_def_snp)),
+    };
+  }
+  return out;
+}
+
+// ------------------------------------------------------------ lineup search (shared)
+function bestLineup(slots, pool, SLOTS, extra) {
+  const elig = i => SLOTS[slots[i]];
+  const order = slots.map((_, i) => i).sort((a, b) => elig(a).length - elig(b).length);
+  const cand = {};
+  for (const i of order)
+    cand[i] = pool.filter(x => elig(i).some(e => x.elig.has(e))).sort((a, b) => b.proj - a.proj).slice(0, slots.length + extra);
+  let bestTotal = -1, bestPick = null;
+  const used = new Set(), pick = {};
+  function rec(k, total) {
+    if (k === order.length) { if (total > bestTotal) { bestTotal = total; bestPick = { ...pick }; } return; }
+    let remaining = 0;
+    for (const i of order.slice(k)) remaining += cand[i].length ? cand[i][0].proj : 0;
+    if (total + remaining <= bestTotal) return;
+    const i = order[k];
+    let placed = false;
+    for (const x of cand[i]) {
+      if (used.has(x.pid)) continue;
+      placed = true; used.add(x.pid); pick[i] = x;
+      rec(k + 1, total + x.proj);
+      used.delete(x.pid); delete pick[i];
+    }
+    if (!placed) rec(k + 1, total);
+  }
+  rec(0, 0);
+  const lu = bestPick || {};
+  return [slots.map((s, i) => [s, lu[i] || null]), Math.max(bestTotal, 0)];
+}
+
+// ------------------------------------------------------------ per-league evaluation
+function evaluate(kind, ctx, league, proj) {
+  const { players, uid, rosters, onWaivers, locked } = ctx;
+  const SLOTS = kind === "off" ? OFF_SLOTS : IDP_SLOTS;
+  const maxAdds = kind === "off" ? 3 : 4, minGain = kind === "off" ? 1.0 : 0.5, extra = kind === "off" ? 5 : 6;
+  const rostered = new Set(rosters.flatMap(r => ["players", "reserve", "taxi"].flatMap(f => r[f] || [])));
+  const mine = rosters.find(r => r.owner_id === uid || (r.co_owners || []).includes(uid));
+  if (!mine) return null;
+  const reserve = new Set([...(mine.reserve || []), ...(mine.taxi || [])]);
+  const myIds = (mine.players || []).filter(p => !reserve.has(p));
+  const teamOf = pid => (players[pid] || {}).team;
+  const usable = kind === "off"
+    ? x => x.opp && !UNAVAILABLE.has(x.inj) && !locked.has(x.team)
+    : x => x.opp && !UNAVAILABLE.has(x.inj) && !locked.has(x.team);
+
+  const allSlots = league.roster_positions || [];
+  const starters = mine.starters || [];
+  const fixed = [];
+  starters.forEach((pid, i) => { if (i < allSlots.length && SLOTS[allSlots[i]] && locked.has(teamOf(pid))) fixed.push([allSlots[i], pid]); });
+  const slots = allSlots.filter(s => SLOTS[s]);
+  for (const [s] of fixed) slots.splice(slots.indexOf(s), 1);
+  const lockedIds = new Set(myIds.filter(p => locked.has(teamOf(p))));
+  const current = [];
+  starters.forEach((pid, i) => { if (i < allSlots.length && SLOTS[allSlots[i]]) current.push([allSlots[i], proj[pid] || null, pid]); });
+  const currentTotal = sum(current.filter(([, x]) => x && usable(x)).map(([, x]) => x.proj));
+
+  const minePool = myIds.filter(p => proj[p] && usable(proj[p])).map(p => proj[p]);
+  const faPool = Object.entries(proj).filter(([pid, x]) => !rostered.has(pid) && usable(x)).map(([, x]) => x);
+  const [myLineup, myTotal] = bestLineup(slots, minePool, SLOTS, extra);
+
+  const keepValue = pid => (proj[pid] ? proj[pid].value : 0);
+
+  // value when healthy, used to compare a short-term injured player with a pickup:
+  // offense = season value per game, IDP = this week's projection ignoring injury
+  const healthyValue = pid => (kind === "off" ? keepValue(pid) : (proj[pid] ? proj[pid].value : 0));
+  const shortTermOut = pid => SHORT_TERM_OUT.has((players[pid] || {}).injury_status);
+  const kept = new Map();   // pid -> injured player kept because he's better than the add
+
+  let pool = [...minePool], total = myTotal;
+  const rosterIds = new Set(myIds), moves = [];
+  for (let n = 0; n < maxAdds; n++) {
+    const options = [];
+    for (const fa of [...faPool].sort((a, b) => b.proj - a.proj).slice(0, 40)) {
+      if (rosterIds.has(fa.pid)) continue;
+      const [lu, t] = bestLineup(slots, [...pool, fa], SLOTS, extra);
+      if (t - total >= minGain) options.push([t - total, fa, lu, t]);
+    }
+    options.sort((a, b) => b[0] - a[0]);
+    // best add that has someone sensible to drop: never drop a player who is only out
+    // short-term (Out / Doubtful / suspended) and is better than the player being added
+    let chosen = null;
+    for (const [gain, fa, lu, t] of options) {
+      const inLineup = new Set(lu.filter(([, x]) => x).map(([, x]) => x.pid));
+      let cands;
+      if (kind === "off") {
+        cands = [...rosterIds].filter(p => OFF_POS.has((players[p] || {}).position) && !inLineup.has(p) && !lockedIds.has(p))
+          .sort((a, b) => keepValue(a) - keepValue(b));
+      } else {
+        cands = [...rosterIds].filter(p => proj[p] && !inLineup.has(p) && !lockedIds.has(p))
+          .sort((a, b) => (UNAVAILABLE.has(proj[a].inj) ? -1 : proj[a].value) - (UNAVAILABLE.has(proj[b].inj) ? -1 : proj[b].value));
+      }
+      const faVal = healthyValue(fa.pid);
+      const protectedNow = cands.filter(p => shortTermOut(p) && healthyValue(p) >= faVal);
+      const droppable = cands.filter(p => !protectedNow.includes(p));
+      if (cands.length && !droppable.length) continue;     // only better injured players left to drop
+      for (const p of protectedNow) kept.set(p, { name: (players[p] || {}).full_name || p, pos: (players[p] || {}).position,
+        inj: players[p].injury_status, val: healthyValue(p) });
+      const d = droppable[0];
+      const drop = d ? { pid: d, name: (proj[d] && proj[d].name) || (players[d] || {}).full_name || d,
+        pos: (players[d] || {}).position, val: healthyValue(d) } : null;
+      chosen = { gain, fa, drop, t };
+      break;
+    }
+    if (!chosen) break;
+    const { gain, fa, drop, t } = chosen;
+    moves.push({ gain, fa, drop, waivers: onWaivers.has(fa.pid) });
+    pool = pool.filter(x => !drop || x.pid !== drop.pid).concat([fa]);
+    rosterIds.add(fa.pid);
+    if (drop) rosterIds.delete(drop.pid);
+    total = t;
+  }
+  const [finalLineup, finalTotal] = bestLineup(slots, pool, SLOTS, extra);
+
+  const positions = kind === "off" ? ["QB", "RB", "WR", "TE"] : ["DL", "LB", "DB"];
+  const top = {};
+  const allMine = [...new Set([...(mine.players || []), ...(mine.reserve || []), ...(mine.taxi || [])])];
+  const mySet = new Set(allMine);
+  for (const pos of positions) {
+    if (!allSlots.some(s => (SLOTS[s] || []).includes(pos))) continue;
+    const atPos = x => (kind === "off" ? x.pos === pos : x.elig.has(pos));
+    const best = Object.values(proj).filter(x => atPos(x) && usable(x) && (mySet.has(x.pid) || !rostered.has(x.pid)))
+      .sort((a, b) => b.proj - a.proj).slice(0, 10);
+    const shown = new Set(best.map(x => x.pid));
+    const rest = allMine.map(p => proj[p]).filter(x => x && atPos(x) && !shown.has(x.pid));
+    top[pos] = [...best, ...rest].sort((a, b) => b.proj - a.proj || b.value - a.value)
+      .map(x => ({ ...x, flag: mySet.has(x.pid) ? "mine" : onWaivers.has(x.pid) ? "waiver" : "" }));
+  }
+  for (const m of moves) if (m.drop) kept.delete(m.drop.pid);
+  return { current, currentTotal, fixed, myLineup, myTotal, moves, finalLineup, finalTotal, top, kept: [...kept.values()] };
+}
+
+// ------------------------------------------------------------ rendering
+function lineupTable(rows, totalLabel, total, extraCls = "") {
+  const tr = rows.map(([slot, x, pid]) => {
+    if (!x) return `<tr><td>${esc(slot)}</td><td colspan="3" class="inj">${pid ? esc(ctxPlayers[pid]?.full_name || pid) + " (no projection)" : "(empty)"}</td></tr>`;
+    const m = x.opp ? `${x.team} v ${x.opp}` : `${x.team} BYE`;
+    return `<tr><td>${esc(slot)}</td><td>${esc(x.name)} <span class="meta">${esc(x.pos)}</span> ${x.inj ? `${injTag(x.inj)}` : ""}</td><td class="m">${m}</td><td class="n">${f1(x.proj)}</td></tr>`;
+  }).join("");
+  return `<table class="${extraCls}"><thead><tr><th>Slot</th><th>Player</th><th>Matchup</th><th class="n">Proj</th></tr></thead>
+    <tbody>${tr}<tr><td colspan="3" class="tot">${totalLabel}</td><td class="n tot">${f1(total)}</td></tr></tbody></table>`;
+}
+let ctxPlayers = {};
+const INJ_ABBR = { Questionable: "Q", Doubtful: "D", Out: "O", Sus: "SUS" };
+const INJ_CLASS = { Questionable: "inj-q", Doubtful: "inj-d", Out: "inj-o" };
+const injTag = s => s ? `<span class="inj ${INJ_CLASS[s] || "inj-x"}" title="${esc(s)}">${esc(INJ_ABBR[s] || s)}</span>` : "";
+
+function keptHtml(kind, r) {
+  if (!r.kept || !r.kept.length) return "";
+  const unit = " season value/g";
+  return `<p class="note">Kept (could be back next week and better than the pickups): ${r.kept.map(k =>
+    `<b>${esc(k.name)}</b> (${esc(k.pos)}, ${injTag(k.inj)}, ${f1(k.val)}${unit})`).join(", ")}</p>`;
+}
+function riskTags(x) {
+  const tags = [];
+  if (x.games < SMALL_SAMPLE) tags.push(`only ${x.games} game${x.games === 1 ? "" : "s"}`);
+  if (x.comp && x.proj > 0 && (x.comp.ret || 0) > 0.5 * x.proj) tags.push("mostly return yards");
+  return tags.map(t => `<span class="risk">⚠ ${t}</span>`).join(" ");
+}
+function movesHtml(kind, r) {
+  if (!r.moves.length) return `<p class="meta">None worth making.</p>` + keptHtml(kind, r);
+  const li = r.moves.map(m => {
+    const fa = m.fa;
+    const d = m.drop ? (kind === "off"
+      ? `drop <b>${esc(m.drop.name)}</b> (${esc(m.drop.pos)}, season value ${f1(m.drop.val)}/g)`
+      : `drop <b>${esc(m.drop.name)}</b> (${esc(m.drop.pos)}, season value ${f1(m.drop.val)}/g)`) : "no drop needed";
+    return `<li><span class="pos">+${f1(m.gain)}</span> add <b>${esc(fa.name)}</b> (${esc(fa.pos)} ${fa.team} v ${fa.opp}, ${f1(fa.proj)})
+      ${riskTags(fa)} ${m.waivers ? `<span class="wv">ON WAIVERS – claim</span>` : ""} → ${d}</li>`;
+  }).join("");
+  const note = kind === "off" ? "Drop = your lowest season-value offensive non-starter; review before dropping."
+    : "Drop = your lowest season-value non-starting defender (injured ones first, unless they're only out short-term and better than the pickup); review before dropping.";
+  const risky = r.moves.some(m => riskTags(m.fa));
+  return `<ul class="moves">${li}</ul><p class="note">${note}${risky ? ` ⚠ = risky add: a projection from fewer than ${SMALL_SAMPLE} games played${kind === "off" ? ", or mostly from kick/punt returns (lost entirely if he loses the returner job)" : ""} rests on very little evidence.` : ""}</p>` + keptHtml(kind, r);
+}
+
+function topTable(kind, rows) {
+  // columns: [header, cell(x), class]; "lo" hides below 980px, "lo2" below 600px
+  const who = x => `<td class="who">${x.flag === "mine" ? "★ " : x.flag === "waiver" ? '<span class="wv">W</span> ' : ""}${esc(x.name)}${x.inj ? ` ${injTag(x.inj)}` : ""}</td>`;
+  const cols = kind === "off" ? [
+    ["Proj", x => `<b>${f1(x.proj)}</b>`, "n"],
+    ["xFP", x => f1(x.xfp), "n lo"],
+    ["Eff", x => { const ret = x.comp.ret || 0; return (x.xfp ? (sum(Object.values(x.comp)) - ret) / x.xfp : 1).toFixed(2); }, "n lo"],
+    ["PPG", x => f1(x.ppg), "n lo2"],
+    ["Value", x => (x.games < SMALL_SAMPLE ? `<span class="risk" title="Only ${x.games} game${x.games === 1 ? "" : "s"} played: risky">⚠</span> ` : "") + f1(x.value), "n"],
+    ["Name", null],
+    ["Opp", x => x.opp ? `${x.team} v ${x.opp}` : `${x.team} BYE`, "m"],
+    ["Imp", x => f1(x.implied || 0), "n lo"],
+    ["Snap%", x => pct(x.snap), "n"],
+    ["Tgt%", x => pct(x.sh_adj.rec_tgt), "n lo2"],
+    ["Air%", x => pct(x.sh_adj.rec_air_yd), "n lo"],
+    ["Rush%", x => pct(x.sh_adj.rush_att), "n lo2"],
+    ["rzT%", x => pct(x.sh_adj.rec_rz_tgt), "n lo"],
+    ["rzR%", x => pct(x.sh_adj.rush_rz_att), "n lo"],
+    ["Tgt/g", x => f1(x.tgt_g), "n"],
+    ["Car/g", x => f1(x.rush_g), "n"],
+    ["Ret", x => f1(x.comp.ret || 0), "n lo"],
+  ] : [
+    ["Proj", x => `<b>${f1(x.proj)}</b>`, "n"],
+    ["Floor", x => f1(x.floor), "n lo"],
+    ["PPG", x => f1(x.ppg), "n lo2"],
+    ["Value", x => (x.games < SMALL_SAMPLE ? `<span class="risk" title="Only ${x.games} game${x.games === 1 ? "" : "s"} played: risky">⚠</span> ` : "") + f1(x.value), "n"],
+    ["Name", null],
+    ["Pos", x => esc(x.pos), "lo2"],
+    ["Opp", x => x.opp ? `${x.team} v ${x.opp}` : `${x.team} BYE`, "m"],
+    ["Snap%", x => pct(x.share), "n"],
+    ["Last snaps", x => x.snap_trend.join(" "), "m lo"],
+    ["Tk/Ast", x => `${x.tot.idp_tkl_solo | 0}/${x.tot.idp_tkl_ast | 0}`, "n"],
+    ["TFL", x => x.tot.idp_tkl_loss.toFixed(0), "n lo2"],
+    ["Hit", x => x.tot.idp_qb_hit.toFixed(0), "n lo"],
+    ["Sk", x => x.tot.idp_sack.toFixed(1), "n"],
+    ["PD", x => x.tot.idp_pass_def.toFixed(0), "n lo"],
+    ["INT", x => x.tot.idp_int.toFixed(0), "n lo2"],
+  ];
+  const h = `<tr>${cols.map(([t, , c]) => `<th class="${c || ""}">${t}</th>`).join("")}</tr>`;
+  const b = rows.map(x => `<tr class="${x.flag === "mine" ? "mine" : ""}">${cols.map(([, f, c]) => f ? `<td class="${c}">${f(x)}</td>` : who(x)).join("")}</tr>`).join("");
+  return `<table class="wide"><thead>${h}</thead><tbody>${b}</tbody></table>`;
+}
+
+const OFF_LEGEND = [
+  ["Proj", "Projected points this week under your league's scoring: the number lineups and moves are built on."],
+  ["xFP", "Expected points from his workload this week (targets, air yards, carries, red-zone looks), before his own efficiency. Workload is the most repeatable part of scoring."],
+  ["Eff", "Proj ÷ xFP: his own efficiency (regressed towards 1.0) × matchup. Above 1 = expected to beat his volume."],
+  ["PPG", "Actual points per game so far. A sanity check; a big gap to Proj means his role or luck has changed."],
+  ["Value", "Season value per game: his usage so far × his (regressed) efficiency, ignoring this week's matchup. Use it for keep/drop decisions; drops are ranked by it. ⚠ = under 4 games played, so treat it as risky."],
+  ["Opp", "This week's matchup. Opponent yards allowed, pace and pass/run tendency all adjust the projection."],
+  ["Imp", "Team's implied points from the betting line. Higher totals mean more red-zone trips and TDs."],
+  ["Snap%", "Share of offensive snaps, last 3 games. No snaps, no chances; rising snaps often come before production."],
+  ["Tgt%", "Share of team targets. The strongest single predictor of receiving points."],
+  ["Air%", "Share of team air yards: how far downfield he's targeted. Shows big-play upside beyond raw targets."],
+  ["Rush%", "Share of team carries. Workload is the core of RB value."],
+  ["rzT%", "Share of red-zone targets. Red-zone looks are where TDs come from."],
+  ["rzR%", "Share of red-zone carries. Goal-line work drives RB touchdowns."],
+  ["Tgt/g", "Projected targets this week (share × team volume, adjusted for pace and game script). Targets are worth more than carries, especially in PPR."],
+  ["Car/g", "Projected carries this week. Carry volume sets a running back's floor."],
+  ["Ret", "Projected kick/punt return points. Small, but a free bonus if your league scores return yards."],
+];
+const IDP_LEGEND = [
+  ["Proj", "Projected points this week under your league's scoring: the number lineups and moves are built on."],
+  ["Floor", "Points from tackles, TFL, QB hits and pass deflections only. Steady stats, so this is a safe-week baseline."],
+  ["PPG", "Actual points per game so far. A big gap to Proj often means sack/INT luck that won't repeat."],
+  ["Value", "Season value per game: his per-snap rates × snap share against an average opponent. Use it for keep/drop decisions; drops are ranked by it. ⚠ = under 4 games played, so treat it as risky."],
+  ["Pos", "Sleeper position. Eligibility decides which DL/LB/DB/flex slots he can fill."],
+  ["Opp", "This week's matchup. Opponent plays per game, tackles allowed, sack and pressure rate and turnovers all adjust Proj."],
+  ["Snap%", "Weighted defensive snap share, last 3 games. Playing time is the biggest driver of IDP points."],
+  ["Last snaps", "Snap % in each of his last 4 games. Shows a role growing, shrinking or interrupted by injury."],
+  ["Tk/Ast", "Season solo / assisted tackles. Tackles are the most reliable IDP scoring."],
+  ["TFL", "Season tackles for loss. Bonus points in many leagues, and a sign of a disruptive player."],
+  ["Hit", "Season QB hits. Pressure volume predicts future sacks better than past sacks do."],
+  ["Sk", "Season sacks. High value but noisy, so the model leans on QB hits instead."],
+  ["PD", "Season pass deflections. Predict interceptions and score points on their own in many leagues."],
+  ["INT", "Season interceptions. Big points but mostly luck; the model leans on pass deflections."],
+];
+const legendHtml = items => `<dl class="legend">${items.map(([t, d]) =>
+  `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`;
+
+function sectionHtml(kind, r) {
+  const label = kind === "off" ? "Offense" : "IDP";
+  if (!r) return "";
+  let h = `<div class="section-title"><h2>${label}</h2><span class="meta">current ${f1(r.currentTotal)} · best from roster ${f1(r.myTotal)}${r.moves.length ? ` · after moves ${f1(r.finalTotal)}` : ""}</span></div>`;
+  h += `<div class="grid"><div><h3>Current lineup</h3>${lineupTable(r.current, "Total", r.currentTotal)}</div>
+    <div><h3>Best from your roster <span class="${r.myTotal - r.currentTotal >= 0 ? "pos" : "neg"}">${sgn(r.myTotal - r.currentTotal)}</span></h3>${lineupTable(r.myLineup, "Total", r.myTotal)}</div>
+    ${r.moves.length ? `<div><h3>After moves <span class="pos">${sgn(r.finalTotal - r.currentTotal)}</span></h3>${lineupTable(r.finalLineup, "Total", r.finalTotal)}</div>` : ""}</div>`;
+  if (r.fixed.length) h += `<p class="note">Locked (game already started), not part of the moves: ${r.fixed.map(([s, pid]) => `${esc(s)} ${esc(ctxPlayers[pid]?.full_name || pid)}`).join(", ")}</p>`;
+  h += `<h3>Recommended moves</h3>${movesHtml(kind, r)}`;
+  for (const [pos, rows] of Object.entries(r.top))
+    h += `<h3>${pos} — top 10 projected + all of yours <span class="meta">(★ yours, W on waivers)</span></h3>${topTable(kind, rows)}`;
+  h += kind === "off"
+    ? legendHtml(OFF_LEGEND)
+    : legendHtml(IDP_LEGEND);
+  return h;
+}
+
+// ------------------------------------------------------------ main
+async function run(username) {
+  const out = document.getElementById("out"), tabs = document.getElementById("tabs");
+  out.innerHTML = ""; tabs.innerHTML = "";
+  status("Looking up user…");
+  const user = await fetchJSON(`${SLEEPER}/user/${encodeURIComponent(username)}`);
+  if (!user || !user.user_id) throw new Error(`Sleeper user "${username}" not found`);
+  const uid = user.user_id;
+  const state = await fetchJSON(`${SLEEPER}/state/nfl`);
+  const season = state.season;
+  const schedule = await fetchJSON(`${SLEEPER2}/schedule/nfl/regular/${season}`, 1);
+  const pending = [...new Set(schedule.filter(g => g.status !== "complete").map(g => Number(g.week)))].sort((a, b) => a - b);
+  const week = pending.length ? pending[0] : Math.max(1, Number(state.week));
+  const leagues = await fetchJSON(`${SLEEPER}/user/${uid}/leagues/nfl/${season}`) || [];
+  if (!leagues.length) throw new Error(`No ${season} leagues found for ${username}`);
+
+  status(`Loading players and ${week - 1} weeks of stats for ${season} week ${week}…`);
+  const weekNums = Array.from({ length: week - 1 }, (_, i) => i + 1);
+  const [players, prevSeason, ...weekRows] = await Promise.all([
+    fetchJSON(`${SLEEPER}/players/nfl`, 24),
+    fetchJSON(`${SLEEPER}/stats/nfl/regular/${Number(season) - 1}`, 24 * 7).catch(() => ({})),
+    ...weekNums.map(w => fetchJSON(`${SLEEPER2}/stats/nfl/${season}/${w}?season_type=regular`, 6)),
+  ]);
+  ctxPlayers = players;
+  const weekly = {}, weekTeam = {}, rowsByWeek = {};
+  weekNums.forEach((w, i) => {
+    const rows = weekRows[i] || [];
+    rowsByWeek[w] = rows;
+    weekly[w] = {}; weekTeam[w] = {};
+    for (const r of rows) { weekly[w][r.player_id] = r.stats || {}; if (r.team) weekTeam[w][r.player_id] = r.team; }
+  });
+  const opponents = {};
+  for (const g of schedule) if (Number(g.week) === week) { opponents[g.home] = g.away; opponents[g.away] = g.home; }
+  status("Calculating team stats and fetching betting lines…");
+  const team_stats = teamStats(rowsByWeek, schedule);
+  const { kick, lines } = await espnWeek(season, week);
+  const now = Date.now();
+  const locked = new Set(Object.entries(kick).filter(([, k]) => k <= now).map(([t]) => t));
+  const byes = TEAMS.filter(t => !opponents[t]);
+
+  const results = [];
+  for (const [li, league] of leagues.entries()) {
+    status(`Evaluating ${league.name} (${li + 1}/${leagues.length})…`);
+    await new Promise(r => setTimeout(r, 0));
+    const rosters = await fetchJSON(`${SLEEPER}/league/${league.league_id}/rosters`) || [];
+    const onWaivers = new Set();
+    const clearMs = ((league.settings || {}).waiver_clear_days || 1) * 86400e3 + 86400e3;
+    for (const w of new Set([week, Math.max(1, week - 1)])) {
+      const txs = await fetchJSON(`${SLEEPER}/league/${league.league_id}/transactions/${w}`).catch(() => []) || [];
+      for (const t of txs) if (t.status === "complete" && now - t.created < clearMs) Object.keys(t.drops || {}).forEach(p => onWaivers.add(p));
+    }
+    const ctx = { players, uid, rosters, onWaivers, locked };
+    const sc = league.scoring_settings || {};
+    const slots = league.roster_positions || [];
+    let off = null, idp = null;
+    if (slots.some(s => OFF_SLOTS[s]))
+      off = evaluate("off", ctx, league, projectOffense(players, weekly, team_stats, opponents, lines, sc, weekTeam));
+    if (slots.some(s => IDP_SLOTS[s]))
+      idp = evaluate("idp", ctx, league, projectIDP(players, weekly, team_stats, opponents, sc, prevSeason || {}));
+    results.push({ league, off, idp, noRoster: !rosters.some(r => r.owner_id === uid || (r.co_owners || []).includes(uid)) });
+  }
+
+  const show = i => {
+    [...tabs.children].forEach((b, j) => b.classList.toggle("on", i === j));
+    const { league, off, idp, noRoster } = results[i];
+    let h = `<div class="card"><h2>${esc(league.name)}</h2>
+      <div class="meta">${season} week ${week} · ${esc(username)}${byes.length ? ` · Byes: ${byes.join(", ")}` : ""}${locked.size ? ` · Kicked off: ${[...locked].sort().join(", ")}` : ""}${Object.keys(lines).length ? "" : " · No betting lines yet; using team scoring for TD environment"}</div>`;
+    if (noRoster) h += `<p>No roster for ${esc(username)} in this league.</p>`;
+    else h += sectionHtml("off", off) + sectionHtml("idp", idp);
+    if (!noRoster && !idp) h += `<p class="note">This league has no IDP slots.</p>`;
+    out.innerHTML = h + `</div>`;
+  };
+  results.forEach((r, i) => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.textContent = r.league.name;
+    b.onclick = () => show(i);
+    tabs.appendChild(b);
+  });
+  if (results.length === 1) tabs.innerHTML = "";
+  show(0);
+  status(`${season} week ${week} · ${leagues.length} league${leagues.length > 1 ? "s" : ""}`);
+}
+
+const form = document.getElementById("f"), input = document.getElementById("user"), go = document.getElementById("go");
+try { input.value = new URLSearchParams(location.search).get("user") || localStorage.getItem("moneyball-user") || ""; } catch (e) {}
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const u = input.value.trim();
+  if (!u) return;
+  try { localStorage.setItem("moneyball-user", u); } catch (e) {}
+  go.disabled = true;
+  try { await run(u); }
+  catch (err) { console.error(err); status(String(err.message || err), true); }
+  finally { go.disabled = false; }
+});
+</script>
+</body>
+</html>
